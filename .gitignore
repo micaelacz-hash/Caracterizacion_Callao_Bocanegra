@@ -8,6 +8,3 @@
 # Imagenes que Claude envia por el chat durante la conversacion (no son
 # resultados formales del analisis, se quedan solo en esta computadora)
 Claude outputs/
-
-# Microdatos ENAHO descargados del INEI (pesados; se regeneran con scripts/enaho/)
-datos/enaho/crudos/
