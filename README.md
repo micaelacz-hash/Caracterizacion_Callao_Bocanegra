@@ -136,6 +136,14 @@ REDATAM 2007 solo llega hasta **distrito** (no hay manzana), por lo que no hay d
 de Bocanegra para 2007 por esta vía. Detalle, lista de variables y cuidados de
 comparabilidad en [`datos/2007/README.md`](datos/2007/README.md).
 
+### 2.8 ENAHO 2000–2025 (subcarpeta aparte)
+
+Serie anual del % de hogares que alquilan, para Nacional, Lima Metropolitana y
+Callao, desde los microdatos de ENAHO (`datos/enaho/`, script en `scripts/enaho/`).
+Es una encuesta por muestra: sirve como contexto de tendencia, **no** para estimar
+el % de alquiler de Bocanegra, y su nivel no coincide con el del censo. Detalle y
+cuidados en [`datos/enaho/README.md`](datos/enaho/README.md).
+
 ## 3. Aclaraciones metodológicas importantes
 
 ### 3.1 Las 2 manzanas sin datos de REDATAM
@@ -266,9 +274,11 @@ repositorio aparte, dedicado al proyecto de QGIS.
 │ tenencia/pct_alquiler por distrito (Callao y Lima),
 │ cruce_zona_censal_zona_bocanegra.csv (manzana → ZONA 1 a 5),
 │ resumen_zonas_bocanegra.csv (población y % alquiler por zona)
-│ └── 2007/ Censo 2007 (solo nivel distrito): crudos/, procesados/ y README propio
+│ ├── 2007/ Censo 2007 (solo nivel distrito): crudos/, procesados/ y README propio
+│ └── enaho/ Serie ENAHO 2000-2025 (% alquiler): procesados/ y README propio
 ├── scripts/
 │ ├── 2007/01_Extraer_REDATAM_2007.R Extracción del Censo 2007 desde REDATAM
+│ ├── enaho/01_Serie_Alquiler_ENAHO.R Serie ENAHO 2000-2025 (descarga y procesa)
 │ ├── 01_Carga_de_modulos.R
 │ ├── 02_Acondicionar.R
 │ ├── 03_Explorar.R

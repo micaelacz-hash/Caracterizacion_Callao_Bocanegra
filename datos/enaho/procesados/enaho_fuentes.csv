@@ -1,0 +1,27 @@
+anio,serie,periodo,codigo_encuesta,archivo,url,variable_peso,filas,hogares_con_dato,excluidos_sin_peso
+2000,ANTERIOR,IV trimestre,30,enaho01-2000IV-100.sav,https://proyectos.inei.gob.pe/iinei/srienaho/descarga/SPSS/30-Modulo01.zip,factor,4447,3721,0
+2001,ANTERIOR,IV trimestre,52,Enaho01-2001IV-100.sav,https://proyectos.inei.gob.pe/iinei/srienaho/descarga/SPSS/52-Modulo01.zip,factor07,16515,16515,0
+2002,ANTERIOR,IV trimestre,91,Enaho01-2002IV-100.sav,https://proyectos.inei.gob.pe/iinei/srienaho/descarga/SPSS/91-Modulo01.zip,factor07,18598,18598,0
+2003,ANTERIOR,May-Dic,31,Enaho01-2003-100.sav,https://proyectos.inei.gob.pe/iinei/srienaho/descarga/SPSS/31-Modulo01.zip,factor07,14892,12580,0
+2004,ACTUALIZADA,Anual,280,Enaho01-2004-100.sav,https://proyectos.inei.gob.pe/iinei/srienaho/descarga/SPSS/280-Modulo01.zip,factor07,23900,19502,0
+2005,ACTUALIZADA,Anual,281,Enaho01-2005-100.sav,https://proyectos.inei.gob.pe/iinei/srienaho/descarga/SPSS/281-Modulo01.zip,factor07,25643,19895,0
+2006,ACTUALIZADA,Anual,282,Enaho01-2006-100.sav,https://proyectos.inei.gob.pe/iinei/srienaho/descarga/SPSS/282-Modulo01.zip,factor07,25807,20577,0
+2007,ACTUALIZADA,Anual,283,Enaho01-2007-100.sav,https://proyectos.inei.gob.pe/iinei/srienaho/descarga/SPSS/283-Modulo01.zip,factor07,26527,22204,0
+2008,ACTUALIZADA,Anual,284,Enaho01-2008-100.sav,https://proyectos.inei.gob.pe/iinei/srienaho/descarga/SPSS/284-Modulo01.zip,factor07,26010,21502,0
+2009,ACTUALIZADA,Anual,285,Enaho01-2009-100.sav,https://proyectos.inei.gob.pe/iinei/srienaho/descarga/SPSS/285-Modulo01.zip,factor07,26598,21753,0
+2010,ACTUALIZADA,Anual,279,Enaho01-2010-100.sav,https://proyectos.inei.gob.pe/iinei/srienaho/descarga/SPSS/279-Modulo01.zip,factor07,27176,21496,0
+2011,ACTUALIZADA,Anual,291,Enaho01-2011-100.sav,https://proyectos.inei.gob.pe/iinei/srienaho/descarga/SPSS/291-Modulo01.zip,factor07,32519,24809,0
+2012,ACTUALIZADA,Anual,324,Enaho01-2012-100.sav,https://proyectos.inei.gob.pe/iinei/srienaho/descarga/SPSS/324-Modulo01.zip,factor07,32546,25091,0
+2013,ACTUALIZADA,Anual,404,Enaho01-2013-100.sav,https://proyectos.inei.gob.pe/iinei/srienaho/descarga/SPSS/404-Modulo01.zip,factor07,39676,30453,0
+2014,ACTUALIZADA,Anual,440,Enaho01-2014-100.sav,https://proyectos.inei.gob.pe/iinei/srienaho/descarga/SPSS/440-Modulo01.zip,factor07,40125,30848,0
+2015,ACTUALIZADA,Anual,498,Enaho01-2015-100.sav,https://proyectos.inei.gob.pe/iinei/srienaho/descarga/SPSS/498-Modulo01.zip,factor07,39863,32188,0
+2016,ACTUALIZADA,Anual,546,Enaho01-2016-100.sav,https://proyectos.inei.gob.pe/iinei/srienaho/descarga/SPSS/546-Modulo01.zip,factor07,44919,35785,0
+2017,ACTUALIZADA,Anual,603,Enaho01-2017-100.sav,https://proyectos.inei.gob.pe/iinei/srienaho/descarga/SPSS/603-Modulo01.zip,factor07,43545,34584,0
+2018,ACTUALIZADA,Anual,634,Enaho01-2018-100.sav,https://proyectos.inei.gob.pe/iinei/srienaho/descarga/SPSS/634-Modulo01.zip,factor07,47700,37462,0
+2019,ACTUALIZADA,Anual,687,Enaho01-2019-100.sav,https://proyectos.inei.gob.pe/iinei/srienaho/descarga/SPSS/687-Modulo01.zip,factor07,43868,34565,0
+2020,ACTUALIZADA,Anual,737,Enaho01-2020-100.sav,https://proyectos.inei.gob.pe/iinei/srienaho/descarga/SPSS/737-Modulo01.zip,factor07,53423,34490,0
+2021,ACTUALIZADA,Anual,759,Enaho01-2021-100.sav,https://proyectos.inei.gob.pe/iinei/srienaho/descarga/SPSS/759-Modulo01.zip,factor07,43524,34245,0
+2022,ACTUALIZADA,Anual,784,Enaho01-2022-100.sav,https://proyectos.inei.gob.pe/iinei/srienaho/descarga/SPSS/784-Modulo01.zip,factor07,44122,34213,0
+2023,ACTUALIZADA,Anual,906,Enaho01-2023-100.sav,https://proyectos.inei.gob.pe/iinei/srienaho/descarga/SPSS/906-Modulo01.zip,factor07,44378,33886,0
+2024,ACTUALIZADA,Anual,966,Enaho01-2024-100.sav,https://proyectos.inei.gob.pe/iinei/srienaho/descarga/SPSS/966-Modulo01.zip,factor07,44731,33691,0
+2025,ACTUALIZADA,Anual,1031,Enaho01-2025-100.sav,https://proyectos.inei.gob.pe/iinei/srienaho/descarga/SPSS/1031-Modulo01.zip,factor07,44599,33702,0
