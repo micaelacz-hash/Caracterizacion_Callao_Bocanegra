@@ -128,6 +128,14 @@ Cruza espacialmente `manzanas_bocanegra.gpkg` (215 manzanas) con `ZONAS.shp`
 ruta se ajusta en `dir_gis` al inicio del script. Método y resultados en las
 secciones 3.2 y 4.2.
 
+### 2.7 Censo 2007 (subcarpeta aparte)
+
+Los datos del Censo 2007 viven en `datos/2007/` y su script en
+`scripts/2007/`, separados de los de 2017 para que no se mezclen. La base pública
+REDATAM 2007 solo llega hasta **distrito** (no hay manzana), por lo que no hay datos
+de Bocanegra para 2007 por esta vía. Detalle, lista de variables y cuidados de
+comparabilidad en [`datos/2007/README.md`](datos/2007/README.md).
+
 ## 3. Aclaraciones metodológicas importantes
 
 ### 3.1 Las 2 manzanas sin datos de REDATAM
@@ -258,7 +266,9 @@ repositorio aparte, dedicado al proyecto de QGIS.
 │ tenencia/pct_alquiler por distrito (Callao y Lima),
 │ cruce_zona_censal_zona_bocanegra.csv (manzana → ZONA 1 a 5),
 │ resumen_zonas_bocanegra.csv (población y % alquiler por zona)
+│ └── 2007/ Censo 2007 (solo nivel distrito): crudos/, procesados/ y README propio
 ├── scripts/
+│ ├── 2007/01_Extraer_REDATAM_2007.R Extracción del Censo 2007 desde REDATAM
 │ ├── 01_Carga_de_modulos.R
 │ ├── 02_Acondicionar.R
 │ ├── 03_Explorar.R
