@@ -2,7 +2,8 @@
 
 Proyecto de caracterización a nivel de manzana del Asentamiento Humano Bocanegra,
 distrito de Callao, a partir de datos del Censo Nacional 2017 (INEI, vía REDATAM)
-y cartografía censal. Este documento describe las fuentes de datos, el flujo de
+y cartografía censal. El % de alquiler se compara además con los Censos 2007 y
+2025 (sección 4.3). Este documento describe las fuentes de datos, el flujo de
 procesamiento y las decisiones metodológicas tomadas a lo largo del proyecto.
 El proyecto se está desarrollando tanto en R como QGIS. 
 
@@ -26,6 +27,17 @@ industriales, terrenos baldíos) no tienen polígono en esta capa.
 con la división informal del A.H. Bocanegra en 5 zonas (campo `nom_local`: "ZONA
 1" a "ZONA 5"). Se usó como referencia espacial para delimitar el área de estudio
 dentro del distrito de Callao y para la desagregación por zona.
+
+**Censo 2007 (INEI — XI de Población y VI de Vivienda, microdatos).** Base SPSS
+de vivienda y hogar (`datos/crudos/2007/VIVIENDA CPV2007.sav`, un registro por
+hogar, con zona censal y número de manzana), más los diccionarios de datos y la
+tabla de ubicación geográfica (nombres de distrito). El `.sav` se extrae de
+`CPV 2007.rar`; ninguno de los dos se sube al repositorio por su tamaño.
+
+**Censo 2025 (INEI, tablas por manzana).** Excel con población, vivienda y hogar
+por manzana para Lima y Callao (`datos/crudos/2025/`, hojas POBLACION, VIVIENDA y
+HOGAR). No se sube al repositorio por su tamaño. No trae número de habitaciones
+ni personas por hogar, y la tenencia está referida a **hogares**, no a viviendas.
 
 ## 2. Flujo de procesamiento (scripts en `scripts/`)
 
@@ -142,6 +154,39 @@ Cruza espacialmente `manzanas_bocanegra.gpkg` (215 manzanas) con `ZONAS.shp`
 ruta se ajusta en `dir_gis` al inicio del script. Método y resultados en las
 secciones 3.2 y 4.2.
 
+### 2.7 `07_Censo2007.R` — Censo 2007
+
+Lee los microdatos de vivienda y hogar de las provincias de Callao y Lima.
+(1) Calcula el % de alquiler por distrito y para el total de cada provincia
+(`tenencia_ambitos_2007.csv`), sobre viviendas ocupadas con personas presentes,
+el mismo universo que la tenencia de 2017. (2) Toma las manzanas de Bocanegra
+con la regla de la sección 3.4 y genera `resumen_manzanas_bocanegra_2007.csv`
+con las mismas variables que la base de 2017: población por sexo, tipo de
+vivienda, condición de ocupación, tenencia, habitaciones y personas por hogar.
+La población de Bocanegra 2007 es de 37,222 habitantes. Como control, el total
+del distrito de Callao (415,888) coincide con la cifra oficial.
+
+### 2.8 `08_Censo2025.R` — Censo 2025
+
+Mismo procedimiento con las tablas por manzana de 2025: % de alquiler por
+ámbito (`tenencia_ambitos_2025.csv`, en **hogares**) y
+`resumen_manzanas_bocanegra_2025.csv`. Las columnas de habitaciones,
+personas por hogar y hacinamiento quedan vacías porque 2025 no las publica.
+En su lugar se da `personas_por_hogar_aprox = población / hogares`.
+
+### 2.9 `09_Comparacion_censos.R` — Comparación 2007, 2017 y 2025
+
+Junta las tres bases de Bocanegra y los ámbitos de comparación y genera:
+- `comparacion_alquiler_ambitos_censos.csv`
+- `comparacion_alquiler_zonas_censos.csv`, con la zona de Bocanegra tomada del cruce de la sección 2.6
+- `indicadores_bocanegra_censos.csv`
+
+En `outputs/comparacion_censos/` exporta las Tablas 12 a 14 y los Gráficos 13 y
+14. Resultados en la sección 4.3.
+
+`funciones_manzanas_bocanegra.R` contiene la regla común de equivalencia de
+manzanas que usan los scripts 07 y 08 (sección 3.4).
+
 ## 3. Aclaraciones metodológicas importantes
 
 ### 3.1 Las 2 manzanas sin datos de REDATAM
@@ -202,6 +247,44 @@ entonces, probablemente **subestima** el hacinamiento real frente al indicador
 oficial, y debe interpretarse como una aproximación, no como el indicador censal
 oficial.
 
+### 3.4 Manzanas de Bocanegra en 2007 y 2025
+
+No se tiene la cartografía de 2007 ni la de 2025, así que las manzanas se
+identifican por código (zona censal + número de manzana), tomando como
+referencia las 215 manzanas de Bocanegra de 2017. La numeración es casi idéntica
+en los tres censos. La regla (`funciones_manzanas_bocanegra.R`) es:
+
+1. Si el código exacto, sufijo incluido, existe en 2017, se usa ese.
+2. Si no, la manzana se asigna a la de 2017 con el mismo número (sin sufijo).
+   El id comparable resultante puede juntar varias manzanas.
+
+El caso relevante es la manzana 021 de la zona censal 02700. En 2007 es una
+sola; en 2017 aparece dividida en 021A, que pertenece a la ZONA 2, y 021C, de la
+ZONA 3. En 2007 se asigna completa a la ZONA 2, la zona con más lotes (29 frente
+a 1).
+
+Resultado:
+- 2007: 214 ids que cubren las 215 manzanas de 2017.
+- 2025: 214 manzanas. Solo `070101000102600016` no tiene equivalente.
+- Las manzanas `9999` de 2025 (población dispersa agrupada) no se asignan. Son
+  51 habitantes en las zonas censales de Bocanegra.
+
+### 3.5 Universo de la tenencia: viviendas (2007, 2017) frente a hogares (2025)
+
+En 2007 y 2017 el % de alquiler se calcula sobre **viviendas** ocupadas con
+personas presentes. En 2025 se calcula sobre **hogares**, porque así publica el
+INEI la tenencia. Una vivienda puede tener más de un hogar, así que el cambio de
+unidad debe tenerse en cuenta al leer 2017 → 2025. Tampoco es igual la categoría
+"propia" en los tres censos:
+- 2007 distingue "propia por invasión", "pagando a plazos" y "totalmente pagada".
+- 2025 distingue "con título" y "sin título".
+
+El alquiler, en cambio, es una categoría directamente comparable.
+
+Además, el `total_viviendas` de 2025 (15,144) incluye todas las viviendas
+particulares y colectivas, ocupadas o no. Esa cifra no es comparable con los
+hogares con dato de tenencia (12,577).
+
 ## 4. Resultados descriptivos (213 manzanas, base acondicionada final)
 
 | Indicador | Valor |
@@ -256,6 +339,46 @@ la base final.
 La ZONA 5 es la más poblada y la de mayor % de alquiler (33.7%); la ZONA 2 es la
 más pequeña y la de menor % de alquiler (18.9%).
 
+### 4.3 Comparación entre censos: 2007, 2017 y 2025
+
+% de alquiler por ámbito. En 2007 y 2017 se mide sobre viviendas y en 2025 sobre
+hogares (sección 3.5).
+
+| Ámbito | 2007 | 2017 | 2025 |
+|---|---|---|---|
+| A.H. Bocanegra | 16.3% | 27.2% | 22.7% |
+| Distrito de Callao | 23.5% | 26.3% | 23.0% |
+| Provincia de Callao | 17.7% | 21.1% | 20.0% |
+| Provincia de Lima | 21.5% | 23.9% | 24.5% |
+
+% de alquiler por zona de Bocanegra:
+
+| Zona | 2007 | 2017 | 2025 |
+|---|---|---|---|
+| ZONA 1 | 15.2% | 22.4% | 19.7% |
+| ZONA 2 | 9.5% | 18.9% | 18.3% |
+| ZONA 3 | 16.3% | 25.0% | 21.1% |
+| ZONA 4 | 20.7% | 29.7% | 22.7% |
+| ZONA 5 | 17.6% | 33.7% | 27.9% |
+
+Indicadores generales de Bocanegra:
+
+| Indicador | 2007 | 2017 | 2025 |
+|---|---|---|---|
+| Población | 37,222 | 43,708 | 42,985 |
+| % hombres | 49.3% | 48.6% | 48.9% |
+| % casa independiente | 95.7% | 86.7% | 88.8% |
+| Habitaciones promedio | 3.2 | 3.1 | s.d. |
+| Personas por hogar | 4.59 | 3.83 | 3.42 |
+
+**Lectura de los resultados:**
+- Bocanegra pasó de tener menos alquiler que el distrito en 2007 a superarlo en
+  2017.
+- En 2025 baja a 22.7%, cerca del distrito (23.0%). La ZONA 5 sigue siendo la de
+  mayor alquiler en 2017 y 2025.
+- Parte de la caída 2017 → 2025 puede deberse al cambio de unidad, de viviendas
+  a hogares.
+
 ## 5. Uso posterior de esta base
 
 La base de datos actualizada (Sin NAs) generada en el script 02_Acondicionar será el insumo de entrada para los mapas temáticos elaborados en QGIS
@@ -267,14 +390,17 @@ repositorio aparte, dedicado al proyecto de QGIS.
 ```text
 ├── datos/
 │ ├── crudos/ Datos originales, uno por censo:
-│ │ ├── 2007/ Censo 2007 (por cargar)
+│ │ ├── 2007/ Microdatos CPV 2007 (.rar/.sav, no versionados), diccionarios
+│ │ │ y tabla de ubicación geográfica
 │ │ ├── 2017/ Exports de REDATAM (.xlsx): 6 por manzana (Callao), más
 │ │ │ tenencia por distrito (Callao) y por distrito (provincia de Lima)
-│ │ └── 2025/ Censo 2025 (por cargar)
+│ │ └── 2025/ Tablas por manzana CPV 2025, Lima y Callao (.xlsx, no versionado)
 │ └── procesados/ Tablas intermedias, base_acondicionada_final.csv,
 │ tenencia/pct_alquiler por distrito (Callao y Lima),
 │ cruce_zona_censal_zona_bocanegra.csv (manzana → ZONA 1 a 5),
-│ resumen_zonas_bocanegra.csv (población y % alquiler por zona)
+│ resumen_zonas_bocanegra.csv (población y % alquiler por zona),
+│ resumen_manzanas_bocanegra_2007/2025.csv, tenencia_ambitos_2007/2025.csv,
+│ comparacion_*_censos.csv e indicadores_bocanegra_censos.csv
 ├── scripts/
 │ ├── 01_Importar_datos.R
 │ ├── 01b_Manzanas_Bocanegra.R
@@ -282,15 +408,23 @@ repositorio aparte, dedicado al proyecto de QGIS.
 │ ├── 03_Explorar.R
 │ ├── 04_Provincia_Callao.R
 │ ├── 05_LimaMetropolitana.R
-│ └── 06_Cruce_Zonas.R
+│ ├── 06_Cruce_Zonas.R
+│ ├── 07_Censo2007.R
+│ ├── 08_Censo2025.R
+│ ├── 09_Comparacion_censos.R
+│ └── funciones_manzanas_bocanegra.R
 ├── outputs/
 │ ├── reporte_NA_bocanegra.csv / .txt
-│ └── outputs_exploracion_inicial/ Tablas y gráficos exportados (Tabla/Gráfico 1-12)
+│ ├── outputs_exploracion_inicial/ Tablas y gráficos exportados (Tabla/Gráfico 1-12)
+│ └── comparacion_censos/ Tablas 12-14 y Gráficos 13-14 (2007, 2017 y 2025)
 └── docs/
 ```
 ## 7. Fuentes
 - Instituto Nacional de Estadística e Informática (INEI) — Censos Nacionales
   2017: XII de Población, VII de Viviendas, vía
   REDATAM.
+- INEI — Censos Nacionales 2007: XI de Población y VI de Vivienda (microdatos).
+- INEI — Censos Nacionales 2025, tablas de población, vivienda y hogar por
+  manzana (Lima y Callao).
 - GEO GPS PERÚ — cartografía de manzanas con población ("Manzanas_Poblacion"),
   distrito de Callao.

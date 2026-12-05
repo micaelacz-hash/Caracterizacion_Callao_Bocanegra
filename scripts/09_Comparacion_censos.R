@@ -1,0 +1,259 @@
+# ==============================================================================
+# 09_Comparacion_censos.R
+# Caracterizacion Callao - Bocanegra
+#
+# Objetivo: comparar el % de alquiler de Bocanegra en los censos 2007, 2017 y
+# 2025, en total y por zona de Bocanegra (ZONA 1 a 5), y frente al distrito de
+# Callao, la provincia de Callao y la provincia de Lima.
+#
+# Entradas (datos/procesados/):
+#   - 2017: base_acondicionada_final.csv, pct_alquiler_distritos_callao.csv,
+#           pct_alquiler_provincia_lima.csv
+#   - 2007: resumen_manzanas_bocanegra_2007.csv, tenencia_ambitos_2007.csv
+#   - 2025: resumen_manzanas_bocanegra_2025.csv, tenencia_ambitos_2025.csv
+#   - cruce_zona_censal_zona_bocanegra.csv (zona de Bocanegra de cada manzana)
+#
+# Unidad del % de alquiler: viviendas ocupadas con personas presentes en 2007
+# y 2017; hogares en 2025 (el INEI solo publica la tenencia por hogar).
+#
+# Salidas:
+#   - datos/procesados/comparacion_alquiler_ambitos_censos.csv
+#   - datos/procesados/comparacion_alquiler_zonas_censos.csv
+#   - datos/procesados/indicadores_bocanegra_censos.csv
+#   - outputs/comparacion_censos/ (Tablas 12-14 y Graficos 13-14)
+# ==============================================================================
+
+library(tidyverse)
+library(flextable)
+library(officer)
+library(webshot2)
+
+dir_procesados <- file.path("datos", "procesados")
+ruta_salida    <- file.path("outputs", "comparacion_censos")
+leer <- function(archivo, ...) read.csv(file.path(dir_procesados, archivo), encoding = "UTF-8", ...)
+
+# ------------------------------------------------------------------------------
+# 1. Zona de Bocanegra de cada manzana comparable ------------------------------
+# ------------------------------------------------------------------------------
+# Ids de manzana (ver funciones_manzanas_bocanegra.R): el codigo exacto de 2017
+# (zona censal + manzana con sufijo) y, para los ids que juntan manzanas por
+# numero (p. ej. la 021 de 2007, dividida en 021A y 021C en 2017), la zona de
+# Bocanegra con mas lotes entre esas manzanas.
+cruce <- leer("cruce_zona_censal_zona_bocanegra.csv", colClasses = c(LLAVE_MZS = "character")) |>
+  mutate(zona_bocanegra = sub(".*(ZONA [0-9])$", "\\1", zona_bocanegra))
+zonas <- bind_rows(
+  cruce |> transmute(id_comparable = substr(LLAVE_MZS, 11, 19), zona_bocanegra),
+  cruce |> mutate(id_comparable = substr(LLAVE_MZS, 11, 18)) |>
+    group_by(id_comparable, zona_bocanegra) |>
+    summarise(n_lotes = sum(n_lotes, na.rm = TRUE), .groups = "drop") |>
+    group_by(id_comparable) |>
+    slice_max(n_lotes, n = 1, with_ties = FALSE) |>
+    ungroup() |>
+    select(-n_lotes)
+) |>
+  distinct(id_comparable, .keep_all = TRUE)
+stopifnot(!anyDuplicated(zonas$id_comparable))
+
+# ------------------------------------------------------------------------------
+# 2. Bases de Bocanegra de los tres censos -------------------------------------
+# ------------------------------------------------------------------------------
+b2017 <- leer("base_acondicionada_final.csv", colClasses = c(LLAVE_MZS = "character")) |>
+  mutate(id_comparable = substr(LLAVE_MZS, 11, 19), anio = 2017,
+         unidades_tenencia = viviendas_con_tenencia)
+b2007 <- leer("resumen_manzanas_bocanegra_2007.csv", colClasses = c(id_comparable = "character")) |>
+  filter(!is.na(poblacion_total)) |>
+  mutate(anio = 2007, unidades_tenencia = viviendas_con_tenencia)
+b2025 <- leer("resumen_manzanas_bocanegra_2025.csv", colClasses = c(id_comparable = "character")) |>
+  filter(!is.na(poblacion_total)) |>
+  mutate(anio = 2025, unidades_tenencia = hogares_con_tenencia)
+
+comunes <- c("id_comparable", "anio", "poblacion_total", "sexo_hombre", "sexo_mujer",
+             "tenencia_alquilada", "unidades_tenencia", "tipoviv_casa_independiente",
+             "habitaciones_promedio", "viviendas_con_dato_habitaciones",
+             "personas_hogar_promedio", "hogares_con_dato")
+bocanegra <- bind_rows(
+  b2007 |> select(any_of(comunes)),
+  b2017 |> select(any_of(comunes)),
+  b2025 |> select(any_of(comunes), hogares_total)
+) |>
+  left_join(zonas, by = "id_comparable")
+stopifnot(!any(is.na(bocanegra$zona_bocanegra)))
+
+total_viviendas <- bind_rows(
+  b2007 |> transmute(anio, v = rowSums(across(starts_with("tipoviv_")))),
+  b2017 |> transmute(anio, v = rowSums(across(starts_with("tipoviv_")))),
+  b2025 |> transmute(anio, v = rowSums(across(starts_with("tipoviv_"))))
+) |> group_by(anio) |> summarise(total_viviendas = sum(v, na.rm = TRUE))
+
+# ------------------------------------------------------------------------------
+# 3. % de alquiler por ambito y censo ------------------------------------------
+# ------------------------------------------------------------------------------
+amb2017_callao <- leer("pct_alquiler_distritos_callao.csv")
+amb2017_lima   <- leer("pct_alquiler_provincia_lima.csv")
+amb2007 <- leer("tenencia_ambitos_2007.csv", colClasses = c(ubigeo = "character"))
+amb2025 <- leer("tenencia_ambitos_2025.csv", colClasses = c(ubigeo = "character"))
+
+fila <- function(ambito, anio, alq, tot) tibble(ambito, anio, alquiladas = alq, con_tenencia = tot)
+de07 <- function(u) amb2007[amb2007$ubigeo == u, ]
+de25 <- function(u) amb2025[amb2025$ubigeo == u, ]
+de17 <- function(d, x) x[x$distrito == d, ]
+
+bocanegra_total <- bocanegra |> group_by(anio) |>
+  summarise(alq = sum(tenencia_alquilada, na.rm = TRUE), tot = sum(unidades_tenencia, na.rm = TRUE))
+
+ambitos <- bind_rows(
+  pmap_dfr(bocanegra_total, \(anio, alq, tot) fila("A.H. Bocanegra", anio, alq, tot)),
+  fila("Distrito de Callao", 2007, de07("070101")$viviendas_alquiladas, de07("070101")$viviendas_con_tenencia),
+  fila("Distrito de Callao", 2017, de17("Callao", amb2017_callao)$viviendas_alquiladas, de17("Callao", amb2017_callao)$viviendas_con_tenencia),
+  fila("Distrito de Callao", 2025, de25("070101")$hogares_alquilados, de25("070101")$hogares_con_tenencia),
+  fila("Provincia de Callao", 2007, de07("Provincia Callao (total)")$viviendas_alquiladas, de07("Provincia Callao (total)")$viviendas_con_tenencia),
+  fila("Provincia de Callao", 2017, de17("Provincia Callao (total)", amb2017_callao)$viviendas_alquiladas, de17("Provincia Callao (total)", amb2017_callao)$viviendas_con_tenencia),
+  fila("Provincia de Callao", 2025, de25("Provincia Callao (total)")$hogares_alquilados, de25("Provincia Callao (total)")$hogares_con_tenencia),
+  fila("Provincia de Lima", 2007, de07("Provincia de Lima (total)")$viviendas_alquiladas, de07("Provincia de Lima (total)")$viviendas_con_tenencia),
+  fila("Provincia de Lima", 2017, de17("Provincia de Lima (total)", amb2017_lima)$viviendas_alquiladas, de17("Provincia de Lima (total)", amb2017_lima)$viviendas_con_tenencia),
+  fila("Provincia de Lima", 2025, de25("Provincia de Lima (total)")$hogares_alquilados, de25("Provincia de Lima (total)")$hogares_con_tenencia)
+) |>
+  mutate(unidad = ifelse(anio == 2025, "hogares", "viviendas"),
+         pct_alquiler = round(100 * alquiladas / con_tenencia, 1))
+
+orden_ambitos <- c("A.H. Bocanegra", "Distrito de Callao", "Provincia de Callao", "Provincia de Lima")
+ambitos <- ambitos |> mutate(ambito = factor(ambito, levels = orden_ambitos)) |> arrange(ambito, anio)
+write.csv(ambitos, file.path(dir_procesados, "comparacion_alquiler_ambitos_censos.csv"),
+          row.names = FALSE, fileEncoding = "UTF-8")
+
+# ------------------------------------------------------------------------------
+# 4. % de alquiler y poblacion por zona de Bocanegra y censo -------------------
+# ------------------------------------------------------------------------------
+por_zona <- bocanegra |>
+  group_by(zona_bocanegra, anio) |>
+  summarise(manzanas = n(), poblacion = sum(poblacion_total, na.rm = TRUE),
+            alquiladas = sum(tenencia_alquilada, na.rm = TRUE),
+            con_tenencia = sum(unidades_tenencia, na.rm = TRUE), .groups = "drop") |>
+  mutate(pct_alquiler = round(100 * alquiladas / con_tenencia, 1))
+write.csv(por_zona, file.path(dir_procesados, "comparacion_alquiler_zonas_censos.csv"),
+          row.names = FALSE, fileEncoding = "UTF-8")
+
+# ------------------------------------------------------------------------------
+# 5. Indicadores generales de Bocanegra por censo ------------------------------
+# ------------------------------------------------------------------------------
+pond <- function(x, w) { ok <- !is.na(x) & !is.na(w); if (!any(ok)) NA_real_ else sum(x[ok] * w[ok]) / sum(w[ok]) }
+
+indicadores <- bocanegra |>
+  group_by(anio) |>
+  summarise(manzanas = n(),
+            poblacion = sum(poblacion_total, na.rm = TRUE),
+            pct_hombres = round(100 * sum(sexo_hombre, na.rm = TRUE) / poblacion, 1),
+            casas_independientes = sum(tipoviv_casa_independiente, na.rm = TRUE),
+            habitaciones_promedio = round(pond(habitaciones_promedio, viviendas_con_dato_habitaciones), 1),
+            personas_por_hogar = round(ifelse(anio[1] == 2025,
+                                              sum(poblacion_total, na.rm = TRUE) / sum(hogares_total, na.rm = TRUE),
+                                              pond(personas_hogar_promedio, hogares_con_dato)), 2),
+            pct_alquiler = round(100 * sum(tenencia_alquilada, na.rm = TRUE) / sum(unidades_tenencia, na.rm = TRUE), 1),
+            .groups = "drop") |>
+  left_join(total_viviendas, by = "anio") |>
+  mutate(pct_casa_independiente = round(100 * casas_independientes / total_viviendas, 1)) |>
+  select(anio, manzanas, poblacion, pct_hombres, total_viviendas, pct_casa_independiente,
+         habitaciones_promedio, personas_por_hogar, pct_alquiler)
+write.csv(indicadores, file.path(dir_procesados, "indicadores_bocanegra_censos.csv"),
+          row.names = FALSE, fileEncoding = "UTF-8")
+
+print(ambitos); print(por_zona); print(indicadores)
+
+# ==============================================================================
+# 6. TABLAS
+# ==============================================================================
+fuente <- "Fuente: INEI - Censos Nacionales 2007 (microdatos), 2017 (REDATAM) y 2025 (tablas por manzana)."
+nota_unidad <- "Nota: en 2007 y 2017 el % es de viviendas ocupadas con personas presentes; en 2025, de hogares (el INEI publica la tenencia de 2025 solo por hogar)."
+
+formato_flextable <- function(tabla, titulo, notas) {
+  ft <- flextable(tabla) |>
+    add_header_lines(values = titulo) |>
+    add_footer_lines(values = c(fuente, notas)) |>
+    autofit() |>
+    theme_vanilla() |>
+    border_inner_h(part = "body", border = fp_border(width = 0)) |>
+    align(align = "center", part = "all") |>
+    align(j = 1, align = "left", part = "body") |>
+    bold(part = "header") |>
+    align(align = "left", part = "footer") |>
+    fontsize(size = 8, part = "footer") |>
+    hline_bottom(part = "body", border = fp_border(width = 1)) |>
+    hline_bottom(part = "footer", border = fp_border(width = 0))
+  ft
+}
+
+pct <- function(x) ifelse(is.na(x), "-", paste0(format(x, nsmall = 1), "%"))
+
+tabla_ambitos <- ambitos |>
+  select(Ambito = ambito, anio, pct_alquiler) |>
+  pivot_wider(names_from = anio, values_from = pct_alquiler) |>
+  mutate(across(-Ambito, pct))
+ft_ambitos <- formato_flextable(tabla_ambitos,
+  "Tabla 12. % en alquiler por ambito, Censos 2007, 2017 y 2025",
+  c(nota_unidad, "Provincia de Callao = 7 distritos; Provincia de Lima = 43 distritos (sin Callao). Ambitos independientes, no se suman."))
+
+tabla_zonas <- por_zona |>
+  select(Zona = zona_bocanegra, anio, pct_alquiler) |>
+  pivot_wider(names_from = anio, values_from = pct_alquiler) |>
+  mutate(across(-Zona, pct))
+ft_zonas <- formato_flextable(tabla_zonas,
+  "Tabla 13. % en alquiler por zona de Bocanegra, Censos 2007, 2017 y 2025",
+  c(nota_unidad, "Manzanas de 2007 y 2025 identificadas por codigo (zona censal + numero de manzana) con las de 2017."))
+
+tabla_ind <- indicadores |>
+  transmute(Censo = as.character(anio),
+            Manzanas = manzanas,
+            `Poblacion` = scales::comma(poblacion),
+            `% hombres` = pct(pct_hombres),
+            `Viviendas` = scales::comma(total_viviendas),
+            `% casa independiente` = pct(pct_casa_independiente),
+            `Habitaciones promedio` = ifelse(is.na(habitaciones_promedio), "-", format(habitaciones_promedio, nsmall = 1)),
+            `Personas por hogar` = format(personas_por_hogar, nsmall = 2),
+            `% en alquiler` = pct(pct_alquiler))
+ft_ind <- formato_flextable(tabla_ind,
+  "Tabla 14. Indicadores de Bocanegra, Censos 2007, 2017 y 2025",
+  c(nota_unidad, "2025 no publica habitaciones; personas por hogar de 2025 = poblacion / hogares (aproximado)."))
+
+# ==============================================================================
+# 7. GRAFICOS
+# ==============================================================================
+tema_graficos <- theme_minimal() +
+  theme(plot.title = element_text(face = "bold", hjust = 0.5, size = 12),
+        plot.subtitle = element_text(hjust = 0.5, color = "grey40"),
+        plot.caption = element_text(hjust = 0, size = 8, color = "grey50"),
+        legend.position = "top")
+colores_censo <- c("2007" = "#C9CED8", "2017" = "#8C96A8", "2025" = "#D73027")
+leyenda <- paste(fuente, "\n2025: % de hogares; 2007 y 2017: % de viviendas.")
+
+plot_ambitos <- ggplot(ambitos, aes(x = ambito, y = pct_alquiler, fill = factor(anio))) +
+  geom_col(position = position_dodge(width = 0.8), width = 0.75) +
+  geom_text(aes(label = pct(pct_alquiler)), position = position_dodge(width = 0.8),
+            vjust = -0.5, size = 3) +
+  scale_fill_manual(values = colores_censo, name = "Censo") +
+  scale_y_continuous(labels = function(x) paste0(x, "%"), expand = expansion(mult = c(0, 0.15))) +
+  labs(title = "Grafico 13. % en alquiler por ambito, Censos 2007, 2017 y 2025",
+       x = "", y = "% en alquiler", caption = leyenda) +
+  tema_graficos
+
+plot_zonas <- ggplot(por_zona, aes(x = zona_bocanegra, y = pct_alquiler, fill = factor(anio))) +
+  geom_col(position = position_dodge(width = 0.8), width = 0.75) +
+  geom_text(aes(label = pct(pct_alquiler)), position = position_dodge(width = 0.8),
+            vjust = -0.5, size = 3) +
+  scale_fill_manual(values = colores_censo, name = "Censo") +
+  scale_y_continuous(labels = function(x) paste0(x, "%"), expand = expansion(mult = c(0, 0.15))) +
+  labs(title = "Grafico 14. % en alquiler por zona de Bocanegra, Censos 2007, 2017 y 2025",
+       x = "", y = "% en alquiler", caption = leyenda) +
+  tema_graficos
+
+# ==============================================================================
+# 8. EXPORTACION
+# ==============================================================================
+if (!dir.exists(ruta_salida)) dir.create(ruta_salida, recursive = TRUE)
+
+save_as_image(ft_ambitos, path = file.path(ruta_salida, "Tabla12_AlquilerPorAmbitoCensos.png"))
+save_as_image(ft_zonas,   path = file.path(ruta_salida, "Tabla13_AlquilerPorZonaCensos.png"))
+save_as_image(ft_ind,     path = file.path(ruta_salida, "Tabla14_IndicadoresBocanegraCensos.png"))
+ggsave(file.path(ruta_salida, "Grafico13_AlquilerPorAmbitoCensos.jpg"), plot = plot_ambitos, width = 9, height = 5.5, bg = "white")
+ggsave(file.path(ruta_salida, "Grafico14_AlquilerPorZonaCensos.jpg"),   plot = plot_zonas,   width = 9, height = 5.5, bg = "white")
+
+cat("\nListo. Tablas y graficos en", ruta_salida, "\n")

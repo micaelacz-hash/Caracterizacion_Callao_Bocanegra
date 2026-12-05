@@ -8,3 +8,10 @@
 # Imagenes que Claude envia por el chat durante la conversacion (no son
 # resultados formales del analisis, se quedan solo en esta computadora)
 Claude outputs/
+
+# Datos censales crudos demasiado pesados para GitHub (límite de 100 MB).
+# Se guardan solo en esta computadora; ver README para obtenerlos.
+datos/crudos/2007/CPV 2007.rar
+datos/crudos/2007/VIVIENDA CPV2007.sav
+datos/crudos/2007/POBLACI*N CPV2007.sav
+datos/crudos/2025/CPV 2025 - Pob viv hogar - Mz Agrupadas - Lima y Callao.xlsx
