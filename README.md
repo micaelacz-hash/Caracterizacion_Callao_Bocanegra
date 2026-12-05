@@ -274,7 +274,44 @@ Resultado:
 En 2007 y 2017 el % de alquiler se calcula sobre **viviendas** ocupadas con
 personas presentes. En 2025 se calcula sobre **hogares**, porque así publica el
 INEI la tenencia. Una vivienda puede tener más de un hogar, así que el cambio de
-unidad debe tenerse en cuenta al leer 2017 → 2025. Tampoco es igual la categoría
+unidad debe tenerse en cuenta al leer 2017 → 2025.
+
+Diferencia entre las dos unidades:
+- **Vivienda:** el espacio físico (la casa o el departamento).
+- **Hogar:** el grupo de personas que comparten la olla, es decir, que cocinan y
+  comen juntas.
+
+En 2007 y 2017 la tenencia se registra una vez por vivienda; en 2025, una vez
+por cada hogar que vive en ella. Ejemplos:
+
+| Situación | 2007 / 2017 (viviendas) | 2025 (hogares) | Efecto en el % de alquiler de 2025 |
+|---|---|---|---|
+| Una familia sola en una casa alquilada | 1 vivienda alquilada (100%) | 1 hogar alquilado (100%) | Ninguno |
+| Casa propia; los dueños alquilan un cuarto a otra familia que cocina aparte | 1 vivienda propia (0%): el inquilino no aparece | 2 hogares: uno propio y uno alquilado (50%) | Sube |
+| Casa alquilada que comparten dos familias que cocinan aparte | 1 vivienda alquilada (100%) | 2 hogares, cada uno con su propia tenencia (por ejemplo, uno alquilado y uno cedido por otro hogar: 50%) | Puede bajar |
+| Casa propia donde también vive la familia del hijo, sin pagar | 1 vivienda propia (0%) | 2 hogares: uno propio y uno cedido por otro hogar (0%) | No cambia, pero el total crece y diluye el % |
+
+Estos efectos van en direcciones opuestas y 2025 no publica la tenencia por
+vivienda, así que no se puede saber cuál pesa más. Que el cambio pesa se ve en
+los números de Bocanegra:
+- 2017: 9,314 viviendas con dato de tenencia y 43,708 habitantes.
+- 2025: 12,577 hogares con dato de tenencia y 42,985 habitantes.
+
+La población casi no cambió, pero el total sobre el que se calcula el %
+aumentó en más de 3,000 unidades. Eso indica que muchas viviendas tienen más de
+un hogar.
+
+**Cómo leer las cifras:**
+- **2007 → 2017:** la comparación es directa, porque la unidad es la misma.
+- **2017 → 2025:** hay que compararlas con cautela. Se puede decir que en 2025
+  cerca de 1 de cada 4 o 5 hogares de Bocanegra alquila (22.7%). No conviene
+  afirmar que el alquiler bajó 4.5 puntos respecto a 2017, porque las cifras no
+  miden lo mismo.
+- **Dentro de 2025:** comparar Bocanegra con el distrito de Callao o con las
+  provincias de Callao y Lima sí es válido, porque todos los ámbitos están en
+  hogares.
+
+Tampoco es igual la categoría
 "propia" en los tres censos:
 - 2007 distingue "propia por invasión", "pagando a plazos" y "totalmente pagada".
 - 2025 distingue "con título" y "sin título".
