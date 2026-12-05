@@ -423,6 +423,28 @@ La base de datos actualizada (Sin NAs) generada en el script 02_Acondicionar ser
 Bocanegra). El trabajo de mapeo y sus decisiones de diseño se documentan en un
 repositorio aparte, dedicado al proyecto de QGIS.
 
+Para mapear los tres censos, `09_Comparacion_censos.R` genera
+`datos/procesados/alquiler_manzanas_censos_qgis.csv`. El archivo tiene una fila
+por cada una de las 215 manzanas de 2017 y se une a la capa de manzanas por
+`LLAVE_MZS`. Su `.csvt` hace que QGIS lea la llave como texto, sin perder los
+ceros iniciales.
+
+Columnas (`_07`, `_17` y `_25` indican el censo):
+- `pct_alq_*`: % de alquiler.
+- `alq_*`: viviendas u hogares alquilados.
+- `tot_*`: viviendas u hogares con dato de tenencia.
+- `pob_*`: población.
+- `zona_bocanegra`: zona de Bocanegra de la manzana.
+- `nota_07`: marca las manzanas cuyo valor de 2007 es compartido.
+
+Al usar el archivo hay que tener en cuenta:
+- **Manzanas 021A y 021C (2007):** en 2007 eran una sola manzana, así que las
+  dos llevan el mismo valor de ese año. Ese valor no debe sumarse dos veces.
+- **Manzanas sin dato:** en 2017 faltan las 2 manzanas sin dato de REDATAM
+  (sección 3.1). En 2025 falta `070101000102600016`, que también es una de esas
+  dos.
+- **Unidad de 2025:** los valores de 2025 están en hogares (sección 3.5).
+
 ## 6. Estructura del repositorio
 ```text
 ├── datos/

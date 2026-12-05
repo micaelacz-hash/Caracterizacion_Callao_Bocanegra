@@ -20,6 +20,8 @@
 #   - datos/procesados/comparacion_alquiler_ambitos_censos.csv
 #   - datos/procesados/comparacion_alquiler_zonas_censos.csv
 #   - datos/procesados/indicadores_bocanegra_censos.csv
+#   - datos/procesados/alquiler_manzanas_censos_qgis.csv (+ .csvt): una fila por
+#     manzana de 2017, para unir en QGIS por LLAVE_MZS
 #   - outputs/comparacion_censos/ (Tablas 12-14 y Graficos 13-14)
 # ==============================================================================
 
@@ -156,6 +158,38 @@ indicadores <- bocanegra |>
          habitaciones_promedio, personas_por_hogar, pct_alquiler)
 write.csv(indicadores, file.path(dir_procesados, "indicadores_bocanegra_censos.csv"),
           row.names = FALSE, fileEncoding = "UTF-8")
+
+# ------------------------------------------------------------------------------
+# 5b. Tabla para QGIS: una fila por manzana de 2017 (LLAVE_MZS) ----------------
+# ------------------------------------------------------------------------------
+# Los ids que juntan varias manzanas de 2017 (la 021 de 2007 = 021A + 021C) se
+# repiten en cada poligono con el valor del conjunto; se marcan en nota_YY.
+source(file.path("scripts", "funciones_manzanas_bocanegra.R"))
+sufijo <- function(anio) substr(anio, 3, 4)
+
+qgis <- bocanegra |>
+  transmute(anio, LLAVE_MZS = llaves_2017(id_comparable),
+            pob = poblacion_total, alq = tenencia_alquilada, tot = unidades_tenencia,
+            pct_alq = round(100 * alq / tot, 1),
+            nota = ifelse(grepl("\\+", LLAVE_MZS), "valor compartido con otra manzana", "")) |>
+  separate_rows(LLAVE_MZS, sep = " \\+ ") |>
+  mutate(anio = sufijo(anio)) |>
+  pivot_wider(names_from = anio, values_from = c(pob, alq, tot, pct_alq, nota),
+              names_glue = "{.value}_{anio}")
+
+qgis <- tibble(LLAVE_MZS = mz2017$LLAVE_MZS) |>
+  left_join(cruce |> distinct(LLAVE_MZS, zona_bocanegra), by = "LLAVE_MZS") |>
+  left_join(qgis, by = "LLAVE_MZS") |>
+  select(LLAVE_MZS, zona_bocanegra, starts_with("pct_alq_"), starts_with("alq_"),
+         starts_with("tot_"), starts_with("pob_"), starts_with("nota_")) |>
+  select(where(~ !all(is.na(.x) | .x == "")))   # quita notas vacias
+stopifnot(nrow(qgis) == nrow(mz2017), !anyDuplicated(qgis$LLAVE_MZS))
+
+write.csv(qgis, file.path(dir_procesados, "alquiler_manzanas_censos_qgis.csv"),
+          row.names = FALSE, na = "", fileEncoding = "UTF-8")
+# .csvt: tipos de columna para que QGIS lea LLAVE_MZS como texto (sin perder ceros)
+writeLines(paste0('"', ifelse(sapply(qgis, is.numeric), "Real", "String"), '"', collapse = ","),
+           file.path(dir_procesados, "alquiler_manzanas_censos_qgis.csvt"))
 
 print(ambitos); print(por_zona); print(indicadores)
 
