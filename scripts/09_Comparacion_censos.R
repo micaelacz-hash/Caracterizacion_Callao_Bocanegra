@@ -261,7 +261,7 @@ tenencia_2025 <- b2025 |>
   pivot_longer(everything(), names_to = "var", values_to = "hogares") |>
   mutate(Tenencia = etiquetas_tenencia[var], pct = round(100 * hogares / sum(hogares), 1))
 tabla_tenencia <- bind_rows(
-  tenencia_2025 |> select(Tenencia, hogares, pct),
+  tenencia_2025 |> arrange(desc(hogares)) |> select(Tenencia, hogares, pct),
   tibble(Tenencia = "Total", hogares = sum(tenencia_2025$hogares), pct = 100)
 ) |>
   transmute(`Tenencia de la vivienda` = Tenencia, Hogares = scales::comma(hogares), `%` = pct(pct))
