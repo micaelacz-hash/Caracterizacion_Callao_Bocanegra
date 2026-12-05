@@ -8,7 +8,7 @@
 # el % de alquiler de Bocanegra y del distrito Callao contra el total
 # provincial.
 #
-# Fuente: datos/crudos/tenencia_vivienda_distritos_callao.xlsx (REDATAM, INEI
+# Fuente: datos/crudos/2017/tenencia_vivienda_distritos_callao.xlsx (REDATAM, INEI
 # Censos 2017), hoja "Output". Estructura distinta a los exports por manzana:
 # un bloque "V: Tenencia de la vivienda" por cada uno de los 7 distritos
 # (marcado "AREA # <codigo>") + un bloque final "RESUMEN" con el total de la
@@ -22,7 +22,7 @@ library(scales)
 library(officer)
 library(webshot2)
 
-dir_crudos     <- file.path("datos", "crudos")
+dir_crudos     <- file.path("datos", "crudos", "2017")
 dir_procesados <- file.path("datos", "procesados")
 ruta_salida    <- file.path("outputs", "outputs_exploracion_inicial")
 

@@ -12,7 +12,7 @@ El proyecto se está desarrollando tanto en R como QGIS.
 nivel de manzana para el distrito de Callao, para 6 variables: sexo, tipo de
 vivienda, condición de ocupación de la vivienda, tenencia de la vivienda, número
 de habitaciones y personas por hogar. Descargadas como archivos Excel
-individuales (`datos/crudos/`).
+individuales (`datos/crudos/2017/`).
 
 **Cartografía de manzanas - QGIS (GEO GPS PERÚ, producto "Manzanas_Poblacion").** Shapefile
 con los polígonos de manzana del distrito de Callao y su población asociada
@@ -108,7 +108,7 @@ manzanas del distrito, no solo Bocanegra).
 
 Incorpora un segundo reporte de REDATAM, a nivel de **distrito** (no de
 manzana): tenencia de la vivienda para los 7 distritos de la Provincia
-Constitucional del Callao (`datos/crudos/tenencia_vivienda_distritos_callao.xlsx`),
+Constitucional del Callao (`datos/crudos/2017/tenencia_vivienda_distritos_callao.xlsx`),
 con un bloque `RESUMEN` con el total provincial. El formato de este export es
 distinto al de los archivos por manzana (el bloque describe un distrito, no
 una manzana), por lo que se parsea con un script separado.
@@ -122,7 +122,7 @@ y el % de alquiler de cada uno de los 7 distritos de la provincia (Tabla
 ### 2.5 `05_LimaMetropolitana.R` — Comparación con la provincia de Lima
 
 Incorpora un tercer reporte de REDATAM, también a nivel de distrito, para la
-**Provincia de Lima** (43 distritos, `datos/crudos/tenencia_vivienda_provincia_lima.xlsx`),
+**Provincia de Lima** (43 distritos, `datos/crudos/2017/tenencia_vivienda_provincia_lima.xlsx`),
 y calcula su % de alquiler (Tabla 10/Gráfico 11), además del desglose por
 cada uno de los 43 distritos (Tabla 11/Gráfico 12).
 
@@ -141,14 +141,6 @@ Cruza espacialmente `manzanas_bocanegra.gpkg` (215 manzanas) con `ZONAS.shp`
 213 manzanas con datos). Las capas GIS están fuera del repositorio (OneDrive): la
 ruta se ajusta en `dir_gis` al inicio del script. Método y resultados en las
 secciones 3.2 y 4.2.
-
-### 2.7 Censo 2007 (subcarpeta aparte)
-
-Los datos del Censo 2007 viven en `datos/2007/` y su script en
-`scripts/2007/`, separados de los de 2017 para que no se mezclen. La base pública
-REDATAM 2007 solo llega hasta **distrito** (no hay manzana), por lo que no hay datos
-de Bocanegra para 2007 por esta vía. Detalle, lista de variables y cuidados de
-comparabilidad en [`datos/2007/README.md`](datos/2007/README.md).
 
 ## 3. Aclaraciones metodológicas importantes
 
@@ -274,15 +266,16 @@ repositorio aparte, dedicado al proyecto de QGIS.
 ## 6. Estructura del repositorio
 ```text
 ├── datos/
-│ ├── crudos/ Exports originales de REDATAM (.xlsx): 6 por manzana (Callao),
-│ │ más tenencia por distrito (Callao) y por distrito (provincia de Lima)
-│ ├── procesados/ Tablas intermedias, base_acondicionada_final.csv,
-│ │ tenencia/pct_alquiler por distrito (Callao y Lima),
-│ │ cruce_zona_censal_zona_bocanegra.csv (manzana → ZONA 1 a 5),
-│ │ resumen_zonas_bocanegra.csv (población y % alquiler por zona)
-│ └── 2007/ Censo 2007 (solo nivel distrito): crudos/, procesados/ y README propio
+│ ├── crudos/ Datos originales, uno por censo:
+│ │ ├── 2007/ Censo 2007 (por cargar)
+│ │ ├── 2017/ Exports de REDATAM (.xlsx): 6 por manzana (Callao), más
+│ │ │ tenencia por distrito (Callao) y por distrito (provincia de Lima)
+│ │ └── 2025/ Censo 2025 (por cargar)
+│ └── procesados/ Tablas intermedias, base_acondicionada_final.csv,
+│ tenencia/pct_alquiler por distrito (Callao y Lima),
+│ cruce_zona_censal_zona_bocanegra.csv (manzana → ZONA 1 a 5),
+│ resumen_zonas_bocanegra.csv (población y % alquiler por zona)
 ├── scripts/
-│ ├── 2007/01_Extraer_REDATAM_2007.R Extracción del Censo 2007 desde REDATAM
 │ ├── 01_Importar_datos.R
 │ ├── 01b_Manzanas_Bocanegra.R
 │ ├── 02_Acondicionar.R

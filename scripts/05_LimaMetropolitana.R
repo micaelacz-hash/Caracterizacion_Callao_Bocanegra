@@ -6,7 +6,7 @@
 # Provincia de Lima (43 distritos, sin Callao) y calcular su % de alquiler
 # para compararlo con Bocanegra, el distrito Callao y la provincia de Callao.
 #
-# Fuente: datos/crudos/tenencia_vivienda_provincia_lima.xlsx (REDATAM, INEI
+# Fuente: datos/crudos/2017/tenencia_vivienda_provincia_lima.xlsx (REDATAM, INEI
 # Censos 2017), hoja "Output". Area Geografica del reporte: "Provincia de
 # Lima" (43 distritos + bloque RESUMEN con el total de la provincia).
 #
@@ -24,7 +24,7 @@ library(scales)
 library(officer)
 library(webshot2)
 
-dir_crudos     <- file.path("datos", "crudos")
+dir_crudos     <- file.path("datos", "crudos", "2017")
 dir_procesados <- file.path("datos", "procesados")
 ruta_salida    <- file.path("outputs", "outputs_exploracion_inicial")
 

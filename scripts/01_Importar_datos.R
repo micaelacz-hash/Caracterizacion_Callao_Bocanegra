@@ -30,7 +30,7 @@ library(readxl)
 # ajusta la linea de abajo:
 # setwd("C:/Caracterizacion_Callao_Bocanegra")
 
-dir_crudos     <- file.path("datos", "crudos")
+dir_crudos     <- file.path("datos", "crudos", "2017")
 dir_procesados <- file.path("datos", "procesados")
 
 if (!dir.exists(dir_procesados)) dir.create(dir_procesados, recursive = TRUE)
