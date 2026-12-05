@@ -22,7 +22,7 @@
 #   - datos/procesados/indicadores_bocanegra_censos.csv
 #   - datos/procesados/alquiler_manzanas_censos_qgis.csv (+ .csvt): una fila por
 #     manzana de 2017, para unir en QGIS por LLAVE_MZS
-#   - outputs/comparacion_censos/ (Tablas 12-14 y Graficos 13-14)
+#   - outputs/comparacion_censos/ (Tablas 12-15 y Graficos 13-14)
 # ==============================================================================
 
 library(tidyverse)
@@ -199,10 +199,10 @@ print(ambitos); print(por_zona); print(indicadores)
 fuente <- "Fuente: INEI - Censos Nacionales 2007 (microdatos), 2017 (REDATAM) y 2025 (tablas por manzana)."
 nota_unidad <- "Nota: en 2007 y 2017 el % es de viviendas ocupadas con personas presentes; en 2025, de hogares (el INEI publica la tenencia de 2025 solo por hogar)."
 
-formato_flextable <- function(tabla, titulo, notas) {
+formato_flextable <- function(tabla, titulo, notas, fuente_tabla = fuente) {
   ft <- flextable(tabla) |>
     add_header_lines(values = titulo) |>
-    add_footer_lines(values = c(fuente, notas)) |>
+    add_footer_lines(values = c(fuente_tabla, notas)) |>
     autofit() |>
     theme_vanilla() |>
     border_inner_h(part = "body", border = fp_border(width = 0)) |>
@@ -248,6 +248,30 @@ ft_ind <- formato_flextable(tabla_ind,
   "Tabla 14. Indicadores de Bocanegra, Censos 2007, 2017 y 2025",
   c(nota_unidad, "2025 no publica habitaciones; personas por hogar de 2025 = poblacion / hogares (aproximado)."))
 
+# Tabla 15: hogares segun tenencia de la vivienda, Bocanegra 2025
+etiquetas_tenencia <- c(
+  tenencia_alquilada                           = "Alquilada",
+  tenencia_propia_sin_t_tulo_de_propiedad      = "Propia, sin titulo de propiedad",
+  tenencia_propia_con_t_tulo_de_propiedad      = "Propia, con titulo de propiedad",
+  tenencia_cedida_por_centro_de_trabajo        = "Cedida por centro de trabajo",
+  tenencia_cedida_por_otro_hogar_o_instituci_n = "Cedida por otro hogar o institucion",
+  tenencia_otra_forma                          = "Otra forma")
+tenencia_2025 <- b2025 |>
+  summarise(across(all_of(names(etiquetas_tenencia)), ~ sum(.x, na.rm = TRUE))) |>
+  pivot_longer(everything(), names_to = "var", values_to = "hogares") |>
+  mutate(Tenencia = etiquetas_tenencia[var], pct = round(100 * hogares / sum(hogares), 1))
+tabla_tenencia <- bind_rows(
+  tenencia_2025 |> select(Tenencia, hogares, pct),
+  tibble(Tenencia = "Total", hogares = sum(tenencia_2025$hogares), pct = 100)
+) |>
+  transmute(`Tenencia de la vivienda` = Tenencia, Hogares = scales::comma(hogares), `%` = pct(pct))
+ft_tenencia <- formato_flextable(tabla_tenencia,
+  "Tabla 15. Hogares segun tenencia de la vivienda, A.H. Bocanegra, Censo 2025",
+  c("Nota: el INEI publica la tenencia de 2025 por hogar, no por vivienda; una vivienda puede tener mas de un hogar.",
+    paste0(nrow(b2025), " manzanas de Bocanegra identificadas por codigo con las de 2017.")),
+  fuente_tabla = "Fuente: INEI - Censos Nacionales 2025 (tablas por manzana).") |>
+  bold(i = nrow(tabla_tenencia), part = "body")
+
 # ==============================================================================
 # 7. GRAFICOS
 # ==============================================================================
@@ -287,6 +311,7 @@ if (!dir.exists(ruta_salida)) dir.create(ruta_salida, recursive = TRUE)
 save_as_image(ft_ambitos, path = file.path(ruta_salida, "Tabla12_AlquilerPorAmbitoCensos.png"))
 save_as_image(ft_zonas,   path = file.path(ruta_salida, "Tabla13_AlquilerPorZonaCensos.png"))
 save_as_image(ft_ind,     path = file.path(ruta_salida, "Tabla14_IndicadoresBocanegraCensos.png"))
+save_as_image(ft_tenencia, path = file.path(ruta_salida, "Tabla15_TenenciaHogaresBocanegra2025.png"))
 ggsave(file.path(ruta_salida, "Grafico13_AlquilerPorAmbitoCensos.jpg"), plot = plot_ambitos, width = 9, height = 5.5, bg = "white")
 ggsave(file.path(ruta_salida, "Grafico14_AlquilerPorZonaCensos.jpg"),   plot = plot_zonas,   width = 9, height = 5.5, bg = "white")
 
