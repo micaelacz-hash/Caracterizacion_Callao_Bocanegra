@@ -209,7 +209,7 @@ cat("% de viviendas en alquiler (Bocanegra):", pct_alquiler_bocanegra, "%\n")
 # 2.7 Comparacion: % de alquiler en Bocanegra vs. distrito de Callao --------------
 # ------------------------------------------------------------------------------
 # Usamos la tabla de TODAS las manzanas del distrito (no solo Bocanegra), generada
-# en 01_importar_datos.R, que ya trae tenencia_alquilada y viviendas_con_tenencia
+# en 01_Importar_datos.R, que ya trae tenencia_alquilada y viviendas_con_tenencia
 # por manzana para el distrito completo (2,686 manzanas).
 base_callao <- read_csv(here("datos", "procesados", "resumen_manzanas_callao.csv"),
                          locale = locale(encoding = "UTF-8"))

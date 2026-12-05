@@ -29,7 +29,7 @@ dentro del distrito de Callao y para la desagregación por zona.
 
 ## 2. Flujo de procesamiento (scripts en `scripts/`)
 
-### 2.1 `01_importar_datos.R` — Importación y consolidación
+### 2.1 `01_Importar_datos.R` — Importación y consolidación
 
 Lee los 6 Excel de REDATAM (hoja "Output"), consultamos la estructura de bloques
 (`AREA # <código>`, categorías, casos, porcentajes) y generamos:
@@ -55,6 +55,20 @@ redondean a números enteros.
 `pct_alquiler` (viviendas alquiladas ÷ viviendas con dato de tenencia, de esa
 misma manzana), y `hacinamiento_proxy` (personas por hogar promedio ÷ habitaciones
 promedio de la manzana).
+
+### 2.1b `01b_Manzanas_Bocanegra.R` — Selección de las manzanas de Bocanegra
+
+Toma las manzanas del distrito de Callao de GEO GPS PERÚ (9,731 polígonos), se
+queda con las que **tocan** algún lote de `ZONAS.shp` (`st_intersects`) y les une
+los datos de `resumen_manzanas_callao.csv` por `LLAVE_MZS`. Genera
+`resumen_manzanas_bocanegra.csv` (215 manzanas × 38 columnas), la entrada de
+`02_Acondicionar.R`.
+
+Este paso se hacía antes a mano en QGIS (la capa resultante es
+`manzanas_bocanegra.gpkg`). El script reproduce exactamente las mismas 215
+manzanas y los mismos valores. Se usa "toca" y no "centroide dentro" porque con
+el centroide se pierden 5 manzanas del borde. Las capas GIS están fuera del
+repositorio; sus rutas se ajustan al inicio del script.
 
 ### 2.2 `02_Acondicionar.R` — Diagnóstico de valores faltantes y base final
 
@@ -262,14 +276,15 @@ repositorio aparte, dedicado al proyecto de QGIS.
 ├── datos/
 │ ├── crudos/ Exports originales de REDATAM (.xlsx): 6 por manzana (Callao),
 │ │ más tenencia por distrito (Callao) y por distrito (provincia de Lima)
-│ └── procesados/ Tablas intermedias, base_acondicionada_final.csv,
-│ tenencia/pct_alquiler por distrito (Callao y Lima),
-│ cruce_zona_censal_zona_bocanegra.csv (manzana → ZONA 1 a 5),
-│ resumen_zonas_bocanegra.csv (población y % alquiler por zona)
+│ ├── procesados/ Tablas intermedias, base_acondicionada_final.csv,
+│ │ tenencia/pct_alquiler por distrito (Callao y Lima),
+│ │ cruce_zona_censal_zona_bocanegra.csv (manzana → ZONA 1 a 5),
+│ │ resumen_zonas_bocanegra.csv (población y % alquiler por zona)
 │ └── 2007/ Censo 2007 (solo nivel distrito): crudos/, procesados/ y README propio
 ├── scripts/
 │ ├── 2007/01_Extraer_REDATAM_2007.R Extracción del Censo 2007 desde REDATAM
-│ ├── 01_Carga_de_modulos.R
+│ ├── 01_Importar_datos.R
+│ ├── 01b_Manzanas_Bocanegra.R
 │ ├── 02_Acondicionar.R
 │ ├── 03_Explorar.R
 │ ├── 04_Provincia_Callao.R

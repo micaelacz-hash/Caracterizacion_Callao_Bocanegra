@@ -35,7 +35,7 @@ cat("PASO 1: Cargando datos...\n")
 
 if (!file.exists(archivo_entrada)) {
   stop("No se encontro ", archivo_entrada,
-       ". Corre primero scripts/01_importar_datos.R y el cruce espacial con zonas.")
+       ". Corre primero scripts/01_Importar_datos.R y scripts/01b_Manzanas_Bocanegra.R.")
 }
 
 datos <- read.csv(archivo_entrada, encoding = "UTF-8", stringsAsFactors = FALSE)

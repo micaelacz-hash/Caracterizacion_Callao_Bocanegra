@@ -1,5 +1,5 @@
 # ==============================================================================
-# 01_importar_datos.R
+# 01_Importar_datos.R
 # Caracterizacion Callao - Bocanegra
 #
 # Objetivo: leer los exports de REDATAM (uno por variable, formato "Frecuencia"
