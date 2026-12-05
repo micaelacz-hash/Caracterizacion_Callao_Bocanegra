@@ -181,8 +181,8 @@ Junta las tres bases de Bocanegra y los ámbitos de comparación y genera:
 - `comparacion_alquiler_zonas_censos.csv`, con la zona de Bocanegra tomada del cruce de la sección 2.6
 - `indicadores_bocanegra_censos.csv`
 
-En `outputs/comparacion_censos/` exporta las Tablas 12 a 15 y los Gráficos 13 y
-14. Resultados en la sección 4.3.
+En `outputs/comparacion_censos/` exporta las Tablas 12 a 15 y los Gráficos 13 a 15.
+Resultados en la sección 4.3.
 
 `funciones_manzanas_bocanegra.R` contiene la regla común de equivalencia de
 manzanas que usan los scripts 07 y 08 (sección 3.4).
@@ -475,7 +475,7 @@ Al usar el archivo hay que tener en cuenta:
 ├── outputs/
 │ ├── reporte_NA_bocanegra.csv / .txt
 │ ├── outputs_exploracion_inicial/ Tablas y gráficos exportados (Tabla/Gráfico 1-12)
-│ └── comparacion_censos/ Tablas 12-15 y Gráficos 13-14 (2007, 2017 y 2025)
+│ └── comparacion_censos/ Tablas 12-15 y Gráficos 13-15 (2007, 2017 y 2025)
 └── docs/
 ```
 ## 7. Fuentes

@@ -22,7 +22,7 @@
 #   - datos/procesados/indicadores_bocanegra_censos.csv
 #   - datos/procesados/alquiler_manzanas_censos_qgis.csv (+ .csvt): una fila por
 #     manzana de 2017, para unir en QGIS por LLAVE_MZS
-#   - outputs/comparacion_censos/ (Tablas 12-15 y Graficos 13-14)
+#   - outputs/comparacion_censos/ (Tablas 12-15 y Graficos 13-15)
 # ==============================================================================
 
 library(tidyverse)
@@ -303,6 +303,29 @@ plot_zonas <- ggplot(por_zona, aes(x = zona_bocanegra, y = pct_alquiler, fill = 
        x = "", y = "% en alquiler", caption = leyenda) +
   tema_graficos
 
+# Grafico 15: solo Censo 2025, Bocanegra frente a los otros ambitos
+ambitos_2025 <- ambitos |>
+  filter(anio == 2025) |>
+  mutate(ambito = recode(as.character(ambito),
+                         "Provincia de Callao" = "Callao (provincia)",
+                         "Distrito de Callao"  = "Callao (distrito)",
+                         "Provincia de Lima"   = "Lima Metropolitana"),
+         ambito = factor(ambito, levels = c("A.H. Bocanegra", "Callao (provincia)",
+                                            "Callao (distrito)", "Lima Metropolitana")),
+         es_bocanegra = ambito == "A.H. Bocanegra")
+
+plot_ambitos_2025 <- ggplot(ambitos_2025, aes(x = ambito, y = pct_alquiler, fill = es_bocanegra)) +
+  geom_col(width = 0.6) +
+  geom_text(aes(label = pct(pct_alquiler)), vjust = -0.5, size = 3.5) +
+  scale_fill_manual(values = c("TRUE" = "#D73027", "FALSE" = "#8C96A8"), guide = "none") +
+  scale_y_continuous(labels = function(x) paste0(x, "%"), expand = expansion(mult = c(0, 0.15))) +
+  labs(title = "Grafico 15. % de hogares en vivienda alquilada por ambito, Censo 2025",
+       x = "", y = "% de hogares en alquiler",
+       caption = paste("Fuente: INEI - Censos Nacionales 2025 (tablas por manzana).",
+                       "\nLima Metropolitana = provincia de Lima (43 distritos, sin Callao). Callao (provincia) = 7 distritos.",
+                       "\n% sobre hogares con dato de tenencia; ambitos independientes, no se suman.")) +
+  tema_graficos
+
 # ==============================================================================
 # 8. EXPORTACION
 # ==============================================================================
@@ -314,5 +337,6 @@ save_as_image(ft_ind,     path = file.path(ruta_salida, "Tabla14_IndicadoresBoca
 save_as_image(ft_tenencia, path = file.path(ruta_salida, "Tabla15_TenenciaHogaresBocanegra2025.png"))
 ggsave(file.path(ruta_salida, "Grafico13_AlquilerPorAmbitoCensos.jpg"), plot = plot_ambitos, width = 9, height = 5.5, bg = "white")
 ggsave(file.path(ruta_salida, "Grafico14_AlquilerPorZonaCensos.jpg"),   plot = plot_zonas,   width = 9, height = 5.5, bg = "white")
+ggsave(file.path(ruta_salida, "Grafico15_AlquilerPorAmbito2025.jpg"),    plot = plot_ambitos_2025, width = 8, height = 5.5, bg = "white")
 
 cat("\nListo. Tablas y graficos en", ruta_salida, "\n")
